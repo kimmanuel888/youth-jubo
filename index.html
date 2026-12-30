@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>말씀, 알고_리브 - 청년부 모바일 주보</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Gowun Batang / Noto Serif KR / Pretendard) & Lucide Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;600;700&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Gowun Batang', 'Noto Serif KR', 'Georgia', 'serif'],
+          },
+          colors: {
+            parchment: {
+              50: '#FFFDF8',
+              100: '#FCF9F2',
+              200: '#F6EFE2',
+              300: '#F1E6D2',
+              border: '#DFD3BE',
+              divider: '#E6DAC6',
+            },
+            ink: {
+              primary: '#3B2F23',
+              secondary: '#756452',
+              muted: '#9A8873',
+            },
+            wood: {
+              DEFAULT: '#7C5233',
+              hover: '#664228',
+              light: '#EFE4D6',
+            },
+            gold: {
+              DEFAULT: '#A68246',
+              light: '#F4ECDD',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #EADFCD;
+      color: #3B2F23;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 은은한 양피지 종이 질감 (외부 이미지 없이 CSS만으로 가볍게 구현) */
+    .parchment-bg {
+      background-color: #F6EFE2;
+      background-image:
+        radial-gradient(rgba(166, 130, 70, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(124, 82, 51, 0.03) 1px, transparent 0),
+        linear-gradient(180deg, #F6EFE2 0%, #F1E6D2 100%);
+      background-size: 24px 24px, 36px 36px, 100% 100%;
+      background-position: 0 0, 12px 12px, 0 0;
+    }
+
+    /* 모바일 프레임 컨테이너 (PC에서도 중앙 정렬된 단정한 주보 책 형태) */
+    .mobile-container {
+      max-width: 480px;
+      min-height: 100vh;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      box-shadow: 0 0 35px rgba(59, 47, 35, 0.12);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+    }
+
+    .paper-card {
+      background-color: #FCF9F2;
+      border: 1px solid #DFD3BE;
+      box-shadow: 0 2px 10px rgba(59, 47, 35, 0.05);
+    }
+
+    .paper-card-bright {
+      background-color: #FFFDF8;
+      border: 1px solid #DFD3BE;
+      box-shadow: 0 2px 8px rgba(59, 47, 35, 0.04);
+    }
+
+    .safe-header {
+      padding-top: calc(0.65rem + env(safe-area-inset-top));
+    }
+
+    .safe-nav {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    }
+
+    .serif-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, #D9CBB3 20%, #D9CBB3 80%, transparent 100%);
+    }
+
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="flex justify-center items-start min-h-screen">
+
+  <div class="mobile-container parchment-bg border-x border-parchment-border">
+
+    <!-- 상단 헤더 (아이보리 배경 + iOS 뒤로가기 + 로고 홈 이동 + 관리자 버튼) -->
+    <header class="sticky top-0 z-40 safe-header px-3 pb-2.5 bg-parchment-100/95 backdrop-blur-md border-b border-parchment-border flex items-center justify-between gap-2">
+      <!-- 왼쪽: iOS 뒤로가기 버튼 + 로고 -->
+      <div class="flex items-center min-w-0 gap-1">
+        <button id="back-btn" onclick="goBack()" aria-label="뒤로가기"
+          class="hidden shrink-0 w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-ink-primary hover:bg-wood-light/70 active:bg-wood-light transition">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+
+        <button onclick="goHome()" aria-label="홈으로 이동"
+          class="flex items-center gap-2 py-1 px-1 rounded-lg hover:bg-parchment-200/70 transition min-w-0 text-left">
+          <img src="images/logo.png" alt="ALGO-LIVE" class="h-8 w-auto max-w-[130px] object-contain shrink-0">
+          <span id="header-date" class="hidden sm:inline text-[11px] text-ink-secondary font-medium truncate">2026.12.31</span>
+        </button>
+      </div>
+
+      <!-- 오른쪽: 관리자 모드 버튼 -->
+      <div class="flex items-center shrink-0">
+        <button id="admin-badge-btn" onclick="openAdminModal()"
+          class="text-xs px-3 py-1.5 rounded-full bg-parchment-200 hover:bg-wood-light text-ink-primary border border-parchment-border transition flex items-center space-x-1.5 whitespace-nowrap">
+          <i data-lucide="shield" class="w-3.5 h-3.5 text-wood"></i>
+          <span id="admin-status-text" class="font-medium">관리자 모드</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main id="main-content" class="flex-1 p-4 overflow-y-auto">
+      <!-- 동적 탭 렌더링 영역 -->
+    </main>
+
+    <!-- 하단 탭 내비게이션 -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto z-40 safe-nav bg-parchment-100/95 backdrop-blur-md border-t border-parchment-border px-2 pt-2 flex justify-around items-center shadow-[0_-2px_12px_rgba(59,47,35,0.06)]">
+      <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center py-1 px-3 text-ink-secondary transition" data-tab="home">
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-medium">홈</span>
+      </button>
+      <button onclick="switchTab('worship')" class="nav-btn flex flex-col items-center py-1 px-3 text-ink-secondary transition" data-tab="worship">
+        <i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-medium">예배순서</span>
+      </button>
+      <button onclick="switchTab('news')" class="nav-btn flex flex-col items-center py-1 px-3 text-ink-secondary transition" data-tab="news">
+        <i data-lucide="bell" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-medium">소식·일정</span>
+      </button>
+      <button onclick="switchTab('prayer')" class="nav-btn flex flex-col items-center py-1 px-3 text-ink-secondary transition" data-tab="prayer">
+        <i data-lucide="heart-handshake" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-medium">기도나눔</span>
+      </button>
+      <button onclick="switchTab('more')" class="nav-btn flex flex-col items-center py-1 px-3 text-ink-secondary transition" data-tab="more">
+        <i data-lucide="menu" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-medium">더보기</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 관리자 로그인 / 관리 패널 모달 -->
+  <div id="admin-modal" class="fixed inset-0 z-50 bg-[#2C241C]/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="paper-card-bright rounded-2xl w-full max-w-sm p-6 shadow-2xl relative">
+
+      <!-- 로그인 화면 (Firebase 이메일/비밀번호 로그인) -->
+      <div id="admin-modal-login-view">
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+          <input
+            type="email"
+            id="admin-email-input"
+            placeholder="관리자 이메일"
+            autocomplete="username"
+            class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-4 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-wood focus:bg-parchment-50 transition"
+            required
+          >
+          <input
+            type="password"
+            id="admin-pw-input"
+            placeholder="비밀번호"
+            autocomplete="current-password"
+            class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-4 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-wood focus:bg-parchment-50 transition"
+            required
+          >
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" onclick="closeAdminModal()"
+              class="w-full bg-parchment-200 hover:bg-wood-light text-ink-secondary font-medium py-2.5 rounded-xl transition text-sm border border-parchment-border">
+              취소
+            </button>
+            <button type="submit"
+              class="w-full bg-wood hover:bg-wood-hover text-parchment-50 font-semibold py-2.5 rounded-xl transition text-sm">
+              확인
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 관리자 패널 화면 -->
+      <div id="admin-modal-panel-view" class="hidden">
+        <button onclick="closeAdminModal()" class="absolute top-4 right-4 text-ink-muted hover:text-ink-primary">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="flex items-center space-x-2.5 mb-5">
+          <div class="p-2 bg-wood-light rounded-xl text-wood">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-serif font-bold text-lg text-ink-primary">관리자 모드</h3>
+            <p class="text-xs text-ink-secondary">주보 항목을 수정할 수 있습니다.</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="openMetaEditModal()" class="w-full bg-parchment-200/80 hover:bg-wood-light border border-parchment-border text-left px-4 py-3 rounded-xl text-sm flex items-center justify-between text-ink-primary transition">
+            <span class="flex items-center space-x-2.5"><i data-lucide="calendar" class="w-4 h-4 text-wood"></i><span>주보 날짜 및 주제 말씀 수정</span></span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-ink-muted"></i>
+          </button>
+          <button onclick="openBirthdayManageModal()" class="w-full bg-parchment-200/80 hover:bg-wood-light border border-parchment-border text-left px-4 py-3 rounded-xl text-sm flex items-center justify-between text-ink-primary transition">
+            <span class="flex items-center space-x-2.5"><i data-lucide="cake" class="w-4 h-4 text-gold"></i><span>1~12월 생일자 전체 명단 관리</span></span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-ink-muted"></i>
+          </button>
+          <button onclick="DataService.resetToDefault()" class="w-full bg-[#FBF2F0] hover:bg-[#F5E4E0] border border-[#E5C9C3] text-left px-4 py-3 rounded-xl text-sm flex items-center justify-between text-[#8F3D32] transition">
+            <span class="flex items-center space-x-2.5"><i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>기본값으로 초기화</span></span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#B56A60]"></i>
+          </button>
+        </div>
+
+        <button onclick="handleAdminLogout()" class="w-full mt-5 bg-parchment-200 hover:bg-wood-light text-ink-primary font-medium py-2.5 rounded-xl border border-parchment-border transition text-sm">
+          관리자 로그아웃
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공용 서브 모달 (주보 메타 수정, 생일자, 사진첩, 족보, 건의사항 등) -->
+  <div id="sub-modal" class="fixed inset-0 z-50 bg-[#2C241C]/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div id="sub-modal-content" class="paper-card-bright rounded-2xl w-full max-w-md p-6 shadow-2xl relative max-h-[85vh] overflow-y-auto">
+      <!-- 동적 렌더링 -->
+    </div>
+  </div>
+
+  <!-- 유틸리티 및 Firebase SDK 로드 -->
+  <script src="js/imageUtils.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="js/dataService.js"></script>
+
+  <script>
+    // 전역 상태 관리
+    let currentTab = 'home';
+    let isAdmin = false;
+
+    // 앱 내부 이동 기록 (아이폰 뒤로가기 버튼용)
+    let historyStack = [{ type: 'tab', tab: 'home' }];
+    let currentSubView = null;
+
+    // 초기화
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        localStorage.removeItem('adminPassword');
+        localStorage.removeItem('ADMIN_PASSWORD');
+        localStorage.removeItem('youth_jubo_admin_pw');
+      } catch (e) {}
+
+      updateHeaderInfo();
+      switchTab('home', false);
+      checkAdminStatus();
+      updateBackButton();
+
+      // Firebase 로그인 상태 자동 감지 (새로고침해도 관리자 상태 유지)
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        firebase.auth().onAuthStateChanged((user) => {
+          isAdmin = Boolean(user);
+          checkAdminStatus();
+          renderCurrentTabContent();
+          if (user && typeof DataService !== 'undefined' && DataService.subscribeSuggestions) {
+            DataService.subscribeSuggestions();
+          }
+        });
+      }
+    });
+
+    function updateHeaderInfo() {
+      const meta = DataService.get('META') || {};
+      const dateEl = document.getElementById('header-date');
+      if (dateEl) dateEl.innerText = meta.date || '2026.12.31';
+    }
+
+    function checkAdminStatus() {
+      const badgeBtn = document.getElementById('admin-badge-btn');
+      const badgeText = document.getElementById('admin-status-text');
+      const iconEl = badgeBtn.querySelector('i');
+
+      if (isAdmin) {
+        badgeText.innerText = '관리자 ON';
+        badgeBtn.classList.remove('bg-parchment-200', 'text-ink-primary', 'border-parchment-border', 'hover:bg-wood-light');
+        badgeBtn.classList.add('bg-wood', 'text-parchment-50', 'border-wood', 'hover:bg-wood-hover');
+        if (iconEl) {
+          iconEl.classList.remove('text-wood');
+          iconEl.classList.add('text-parchment-50');
+        }
+      } else {
+        badgeText.innerText = '관리자 모드';
+        badgeBtn.classList.add('bg-parchment-200', 'text-ink-primary', 'border-parchment-border', 'hover:bg-wood-light');
+        badgeBtn.classList.remove('bg-wood', 'text-parchment-50', 'border-wood', 'hover:bg-wood-hover');
+        if (iconEl) {
+          iconEl.classList.add('text-wood');
+          iconEl.classList.remove('text-parchment-50');
+        }
+      }
+    }
+
+    // 뒤로가기 버튼 표시/숨김 갱신
+    function updateBackButton() {
+      const backBtn = document.getElementById('back-btn');
+      if (!backBtn) return;
+
+      const isAdminOpen = !document.getElementById('admin-modal').classList.contains('hidden');
+      const isSubOpen = !document.getElementById('sub-modal').classList.contains('hidden');
+      const hasHistory = historyStack.length > 1 || isAdminOpen || isSubOpen;
+
+      if (hasHistory) {
+        backBtn.classList.remove('hidden');
+      } else {
+        backBtn.classList.add('hidden');
+      }
+    }
+
+    // 로고 클릭: 초기화면(홈)으로 이동 및 맨 위 스크롤
+    function goHome() {
+      document.getElementById('admin-modal').classList.add('hidden');
+      document.getElementById('sub-modal').classList.add('hidden');
+      resetSubModalStyle();
+      currentSubView = null;
+      historyStack = [{ type: 'tab', tab: 'home' }];
+      currentTab = 'home';
+      updateTabNavUI('home');
+      renderCurrentTabContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateBackButton();
+    }
+
+    // 아이폰용 뒤로가기 버튼 동작
+    function goBack() {
+      const adminModal = document.getElementById('admin-modal');
+      const subModal = document.getElementById('sub-modal');
+
+      if (!adminModal.classList.contains('hidden')) {
+        adminModal.classList.add('hidden');
+        updateBackButton();
+        return;
+      }
+
+      if (!subModal.classList.contains('hidden')) {
+        if (currentSubView === 'lightbox') {
+          openPhotoGallery();
+          return;
+        }
+        if (currentSubView === 'editFamily') {
+          openFamilyTree();
+          return;
+        }
+        closeSubModal();
+        return;
+      }
+
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        const prev = historyStack[historyStack.length - 1];
+        if (prev && prev.type === 'tab') {
+          switchTab(prev.tab, false);
+        }
+      }
+      updateBackButton();
+    }
+
+    function updateTabNavUI(tabName) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.getAttribute('data-tab') === tabName) {
+          btn.classList.add('text-wood', 'font-semibold');
+          btn.classList.remove('text-ink-secondary');
+        } else {
+          btn.classList.remove('text-wood', 'font-semibold');
+          btn.classList.add('text-ink-secondary');
+        }
+      });
+    }
+
+    function switchTab(tabName, pushHistory = true) {
+      document.getElementById('admin-modal').classList.add('hidden');
+      document.getElementById('sub-modal').classList.add('hidden');
+      resetSubModalStyle();
+      currentSubView = null;
+
+      if (pushHistory) {
+        const last = historyStack[historyStack.length - 1];
+        if (!last || last.type !== 'tab' || last.tab !== tabName) {
+          historyStack.push({ type: 'tab', tab: tabName });
+          if (historyStack.length > 30) historyStack.shift();
+        }
+      }
+
+      currentTab = tabName;
+      updateTabNavUI(tabName);
+      renderCurrentTabContent();
+      window.scrollTo(0, 0);
+      updateBackButton();
+    }
+
+    function renderCurrentTabContent() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '';
+
+      switch (currentTab) {
+        case 'home':
+          main.innerHTML = renderHomeTab();
+          break;
+        case 'worship':
+          main.innerHTML = renderWorshipTab();
+          break;
+        case 'news':
+          main.innerHTML = renderNewsTab();
+          break;
+        case 'prayer':
+          main.innerHTML = renderPrayerTab();
+          break;
+        case 'more':
+          main.innerHTML = renderMoreTab();
+          break;
+      }
+      lucide.createIcons();
+    }
+
+    function resetSubModalStyle() {
+      const modalContent = document.getElementById('sub-modal-content');
+      if (modalContent) {
+        modalContent.className = 'paper-card-bright rounded-2xl w-full max-w-md p-6 shadow-2xl relative max-h-[85vh] overflow-y-auto';
+      }
+    }
+
+    // ==========================================
+    // 1. 홈 탭 (양피지 표지 + 빠른 이동 + 이달의 생일자)
+    // ==========================================
+    function renderHomeTab() {
+      const meta = DataService.get('META') || {};
+      const now = new Date();
+      const currentMonth = now.getMonth() + 1;
+      const birthdayList = DataService.getBirthdaysByMonth(currentMonth);
+
+      let birthdayHtml = '';
+      if (birthdayList.length === 0) {
+        birthdayHtml = `<p class="text-xs text-ink-secondary text-center py-3">이번 달(${currentMonth}월) 생일을 맞이한 지체가 없습니다.</p>`;
+      } else {
+        birthdayHtml = `<div class="grid grid-cols-2 gap-2.5 mt-3">` + birthdayList.map(b => `
+          <div class="bg-parchment-50 border border-parchment-border px-3 py-2.5 rounded-xl flex items-center space-x-2.5">
+            <div class="p-2 bg-gold-light rounded-lg text-gold shrink-0">
+              <i data-lucide="cake" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-ink-primary truncate">${b.name}</p>
+              <p class="text-[11px] text-ink-secondary">${b.month}월 ${b.day}일</p>
+            </div>
+          </div>
+        `).join('') + `</div>`;
+      }
+
+      return `
+        <div class="space-y-4 animate-fadeIn">
+          <!-- 표지 카드 (종이 주보 느낌) -->
+          <div class="relative overflow-hidden rounded-3xl paper-card-bright p-6 text-center">
+            <div class="absolute top-4 right-5 text-gold/25 pointer-events-none select-none font-serif text-2xl">
+              ✝
+            </div>
+            <div class="inline-flex items-center space-x-1.5 text-[11px] text-gold font-medium tracking-widest uppercase mb-3">
+              <span>—</span>
+              <span>청년부 주간 예배 주보</span>
+              <span>—</span>
+            </div>
+
+            <h2 class="font-serif text-[28px] font-bold text-ink-primary tracking-tight leading-snug mb-1.5">
+              ${meta.title || '말씀, 알고_리브'}
+            </h2>
+            <p class="font-serif text-xs text-ink-secondary mb-4">
+              “말씀을 알고, 말씀대로 살아가는 우리”
+            </p>
+
+            <div class="serif-divider my-4"></div>
+
+            <p class="text-[11px] text-ink-muted mb-2">${meta.date || ''}</p>
+            <div class="bg-parchment-200/75 rounded-2xl px-4 py-3.5 border border-parchment-border">
+              <div class="flex items-center justify-center space-x-1.5 text-[11px] text-wood font-medium mb-1">
+                <i data-lucide="feather" class="w-3.5 h-3.5"></i>
+                <span>이번 주 대표 말씀</span>
+              </div>
+              <p class="font-serif text-sm text-ink-primary font-bold">${meta.worshipTheme || '말씀으로 살아가자'}</p>
+            </div>
+          </div>
+
+          <!-- 주요 메뉴 빠른 이동 -->
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="switchTab('worship')" class="paper-card hover:bg-wood-light/50 p-3 rounded-2xl flex flex-col items-center justify-center transition">
+              <div class="p-2 bg-wood-light text-wood rounded-xl mb-1.5">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-medium text-ink-primary">예배순서</span>
+            </button>
+            <button onclick="switchTab('prayer')" class="paper-card hover:bg-wood-light/50 p-3 rounded-2xl flex flex-col items-center justify-center transition">
+              <div class="p-2 bg-wood-light text-wood rounded-xl mb-1.5">
+                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-medium text-ink-primary">기도제목</span>
+            </button>
+            <button onclick="switchTab('news')" class="paper-card hover:bg-wood-light/50 p-3 rounded-2xl flex flex-col items-center justify-center transition">
+              <div class="p-2 bg-gold-light text-gold rounded-xl mb-1.5">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-medium text-ink-primary">청년부소식</span>
+            </button>
+            <button onclick="openPhotoGallery()" class="paper-card hover:bg-wood-light/50 p-3 rounded-2xl flex flex-col items-center justify-center transition">
+              <div class="p-2 bg-gold-light text-gold rounded-xl mb-1.5">
+                <i data-lucide="image" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-medium text-ink-primary">사진첩</span>
+            </button>
+          </div>
+
+          <!-- 이달의 생일자 카드 -->
+          <div class="paper-card rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <div class="p-1.5 bg-gold-light rounded-lg text-gold">
+                  <i data-lucide="cake" class="w-4 h-4"></i>
+                </div>
+                <h3 class="font-serif font-bold text-sm text-ink-primary">이달의 생일자 (${currentMonth}월)</h3>
+              </div>
+              ${isAdmin ? `<button onclick="openBirthdayManageModal()" class="text-[11px] text-wood font-medium hover:underline">관리하기</button>` : ''}
+            </div>
+            ${birthdayHtml}
+          </div>
+
+          <!-- 주간 말씀 한줄 묵상 -->
+          <div class="paper-card rounded-2xl px-4 py-3.5 flex items-start justify-between gap-3">
+            <div class="flex items-start space-x-3 min-w-0">
+              <div class="p-2 bg-gold-light rounded-xl text-gold shrink-0 mt-0.5">
+                <i data-lucide="bookmark" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="font-serif text-xs font-bold text-ink-primary">주간 말씀 묵상</p>
+                <p class="font-serif text-xs text-ink-secondary mt-1 leading-relaxed">
+                  “${meta.weeklyVerse || '너는 마음을 다하여 여호와를 신뢰하고 네 명철을 의지하지 말라'}”
+                  <span class="text-ink-muted">(${meta.weeklyVerseRef || '잠 3:5'})</span>
+                </p>
+              </div>
+            </div>
+            ${isAdmin ? `
+              <button onclick="openMetaEditModal()" class="shrink-0 p-1.5 bg-parchment-200 hover:bg-wood-light text-ink-primary border border-parchment-border rounded-lg transition" aria-label="묵상 수정">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+   // ==========================================
+    // 2. 예배 순서 페이지 (균등 정렬 점선 + 추가/삭제/순서이동/수정)
+    // ==========================================
+    const NO_MIDDLE_WORSHIP_TITLES = [
+      '여는찬양',
+      '기원',
+      '사도신경',
+      '영광찬양',
+      '설교후기도',
+      '봉헌기도',
+      '축도',
+      '광고'
+    ];
+
+    function renderWorshipTab() {
+      const worshipList = DataService.get('WORSHIP') || [];
+      const meta = DataService.get('META') || {};
+
+      let itemsHtml = worshipList.map((item, idx) => {
+        const rawTitle = (item.title || '').trim();
+        const normalizedTitle = rawTitle.replace(/\s+/g, '');
+        const rawLeader = (item.leader || '').trim();
+        const normalizedLeader = rawLeader.replace(/\s+/g, '');
+        const hasMiddle = !NO_MIDDLE_WORSHIP_TITLES.includes(normalizedTitle) && (item.content || '').trim() !== '';
+
+        // 왼쪽 순서명 균등 정렬 (w-[72px])
+        const titleChars = Array.from(normalizedTitle);
+        const alignedTitle = titleChars.length > 1
+          ? `<span class="inline-flex justify-between w-[72px] shrink-0 self-start font-serif text-[14px] font-bold text-ink-primary leading-[22px]">${titleChars.map(ch => `<span>${ch}</span>`).join('')}</span>`
+          : `<span class="inline-flex justify-center w-[72px] shrink-0 self-start font-serif text-[14px] font-bold text-ink-primary leading-[22px]">${rawTitle}</span>`;
+
+        // 오른쪽 담당자 균등 정렬 (w-[72px])
+        const leaderChars = Array.from(normalizedLeader);
+        const alignedLeader = leaderChars.length > 1
+          ? `<span class="inline-flex justify-between w-[72px] shrink-0 self-start text-[13px] text-ink-secondary leading-[22px]">${leaderChars.map(ch => `<span>${ch}</span>`).join('')}</span>`
+          : `<span class="inline-flex justify-center w-[72px] shrink-0 self-start text-[13px] text-ink-secondary leading-[22px]">${rawLeader}</span>`;
+
+        const rowBody = hasMiddle
+          ? `
+            ${alignedTitle}
+            <span class="flex-1 min-w-[36px] border-b border-dotted border-[#C9B99F] mx-1.5 mt-[14px] self-start"></span>
+            <span class="min-w-0 text-center break-keep font-serif text-[13px] font-semibold text-wood leading-[22px]">${item.content}</span>
+            <span class="flex-1 min-w-[36px] border-b border-dotted border-[#C9B99F] mx-1.5 mt-[14px] self-start"></span>
+            ${alignedLeader}
+          `
+          : `
+            ${alignedTitle}
+            <span class="flex-1 min-w-[12px] border-b border-dotted border-[#C9B99F] mx-1.5 mt-[14px] self-start"></span>
+            ${alignedLeader}
+          `;
+
+        const isFirst = idx === 0;
+        const isLast = idx === worshipList.length - 1;
+
+        return `
+          <div class="py-3 flex items-start gap-1.5">
+            <div class="flex-1 min-w-0 flex items-start">
+              ${rowBody}
+            </div>
+            ${isAdmin ? `
+              <div class="flex items-center gap-1 shrink-0 ml-1">
+                <button onclick="moveWorshipItem(${item.id}, -1)" ${isFirst ? 'disabled' : ''}
+                  class="p-1 bg-parchment-200 hover:bg-wood-light text-ink-primary border border-parchment-border rounded-lg transition ${isFirst ? 'opacity-30 cursor-not-allowed' : ''}" aria-label="위로 이동">
+                  <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="moveWorshipItem(${item.id}, 1)" ${isLast ? 'disabled' : ''}
+                  class="p-1 bg-parchment-200 hover:bg-wood-light text-ink-primary border border-parchment-border rounded-lg transition ${isLast ? 'opacity-30 cursor-not-allowed' : ''}" aria-label="아래로 이동">
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="openEditWorshipModal(${item.id})"
+                  class="p-1.5 bg-parchment-200 hover:bg-wood-light text-ink-primary border border-parchment-border rounded-lg transition" aria-label="수정 및 삭제">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4 animate-fadeIn">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif font-bold text-xl text-ink-primary">주일예배 순서</h2>
+              <p class="text-xs text-ink-secondary mt-0.5">${meta.date || ''}</p>
+            </div>
+            ${isAdmin ? `
+              <button onclick="openAddWorshipModal()" class="text-xs px-3 py-1.5 bg-wood hover:bg-wood-hover text-parchment-50 rounded-xl font-medium transition whitespace-nowrap">
+                + 순서 추가
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="paper-card-bright rounded-2xl px-4 py-3">
+            ${itemsHtml || '<p class="text-xs text-ink-muted text-center py-6">등록된 예배 순서가 없습니다.</p>'}
+          </div>
+
+          <div class="paper-card px-4 py-3 rounded-2xl text-center">
+            <p class="font-serif text-xs text-ink-secondary">예배 10분 전 자리에 앉아 기도로 마음을 준비해 주세요.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddWorshipModal() {
+      resetSubModalStyle();
+      currentSubView = 'addWorship';
+      const modalContent = document.getElementById('sub-modal-content');
+      modalContent.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif font-bold text-base text-ink-primary">새 예배 순서 추가</h3>
+          <button onclick="closeSubModal()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="addWorshipItem(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">순서명 (예: 특송, 대표기도)</label>
+            <input type="text" id="add-w-title" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">가운데 내용 (본문/제목 · 없으면 비워두세요)</label>
+            <input type="text" id="add-w-content" placeholder="예: 마 13:12 (선택)" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood">
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">담당자</label>
+            <input type="text" id="add-w-leader" placeholder="예: 인도자, 다같이" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <button type="submit" class="w-full bg-wood hover:bg-wood-hover text-parchment-50 py-2.5 rounded-xl text-sm font-semibold transition mt-2">추가하기</button>
+        </form>
+      `;
+      document.getElementById('sub-modal').classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    function addWorshipItem(e) {
+      e.preventDefault();
+      const list = DataService.get('WORSHIP') || [];
+      const title = document.getElementById('add-w-title').value.trim();
+      const normalizedTitle = title.replace(/\s+/g, '');
+      const content = NO_MIDDLE_WORSHIP_TITLES.includes(normalizedTitle)
+        ? ''
+        : document.getElementById('add-w-content').value.trim();
+      const leader = document.getElementById('add-w-leader').value.trim();
+
+      list.push({
+        id: Date.now(),
+        order: list.length + 1,
+        title,
+        content,
+        leader
+      });
+      DataService.save('WORSHIP', list);
+      closeSubModal();
+      renderCurrentTabContent();
+    }
+
+    function moveWorshipItem(id, direction) {
+      const list = DataService.get('WORSHIP') || [];
+      const idx = list.findIndex(w => w.id === id);
+      const targetIdx = idx + direction;
+      if (idx === -1 || targetIdx < 0 || targetIdx >= list.length) return;
+
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
+
+      list.forEach((item, i) => {
+        item.order = i + 1;
+      });
+      DataService.save('WORSHIP', list);
+      renderCurrentTabContent();
+    }
+
+    function openEditWorshipModal(id) {
+      const list = DataService.get('WORSHIP') || [];
+      const item = list.find(w => w.id === id);
+      if (!item) return;
+
+      const normalizedTitle = (item.title || '').replace(/\s+/g, '');
+      const isNoMiddle = NO_MIDDLE_WORSHIP_TITLES.includes(normalizedTitle);
+
+      resetSubModalStyle();
+      currentSubView = 'editWorship';
+      const modalContent = document.getElementById('sub-modal-content');
+      modalContent.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif font-bold text-base text-ink-primary">예배 순서 수정 (${item.title})</h3>
+          <button onclick="closeSubModal()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveWorshipItem(event, ${item.id})" class="space-y-3">
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">순서명</label>
+            <input type="text" id="edit-w-title" value="${item.title || ''}" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">가운데 내용 (본문/제목${isNoMiddle ? ' · 이 항목은 주보에 표시 안 됨' : ' · 비워둘 수 있음'})</label>
+            <input type="text" id="edit-w-content" value="${isNoMiddle ? '' : (item.content || '')}" placeholder="없으면 비워두세요" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood">
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">담당자</label>
+            <input type="text" id="edit-w-leader" value="${item.leader || ''}" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="deleteWorshipItem(${item.id})"
+              class="px-4 py-2.5 bg-[#FBF2F0] hover:bg-[#F5E4E0] border border-[#E5C9C3] text-[#8F3D32] rounded-xl text-sm font-medium transition whitespace-nowrap">
+              삭제
+            </button>
+            <button type="submit"
+              class="flex-1 bg-wood hover:bg-wood-hover text-parchment-50 py-2.5 rounded-xl text-sm font-semibold transition">
+              저장하기
+            </button>
+          </div>
+        </form>
+      `;
+      document.getElementById('sub-modal').classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    function saveWorshipItem(e, id) {
+      e.preventDefault();
+      const list = DataService.get('WORSHIP') || [];
+      const idx = list.findIndex(w => w.id === id);
+      if (idx !== -1) {
+        const title = document.getElementById('edit-w-title').value.trim();
+        const normalizedTitle = title.replace(/\s+/g, '');
+        list[idx].title = title;
+        list[idx].content = NO_MIDDLE_WORSHIP_TITLES.includes(normalizedTitle)
+          ? ''
+          : document.getElementById('edit-w-content').value.trim();
+        list[idx].leader = document.getElementById('edit-w-leader').value.trim();
+        DataService.save('WORSHIP', list);
+      }
+      closeSubModal();
+      renderCurrentTabContent();
+    }
+
+    function deleteWorshipItem(id) {
+      if (!confirm('이 예배 순서 항목을 삭제하시겠습니까?')) return;
+      let list = DataService.get('WORSHIP') || [];
+      list = list.filter(w => w.id !== id);
+      list.forEach((item, i) => {
+        item.order = i + 1;
+      });
+      DataService.save('WORSHIP', list);
+      closeSubModal();
+      renderCurrentTabContent();
+    }
+
+    // ==========================================
+    // 3. 소식 및 일정 탭
+    // ==========================================
+    function renderNewsTab() {
+      const newsList = DataService.get('NEWS') || [];
+      const eventList = DataService.get('EVENTS') || [];
+
+      let newsHtml = newsList.map(n => `
+        <div class="paper-card-bright rounded-2xl p-4 relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded-md bg-wood-light text-wood text-[11px] font-medium border border-parchment-border">${n.category}</span>
+            <span class="text-xs text-ink-muted">${n.date}</span>
+          </div>
+          <h4 class="font-serif font-bold text-sm text-ink-primary mb-1.5">${n.title}</h4>
+          <p class="text-xs text-ink-secondary whitespace-pre-line leading-relaxed">${n.content}</p>
+          ${isAdmin ? `
+            <div class="mt-3 pt-2.5 border-t border-parchment-divider flex justify-end">
+              <button onclick="deleteNews(${n.id})" class="text-xs text-[#8F3D32] hover:underline px-2 py-0.5">삭제</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      let eventsHtml = eventList.map(e => `
+        <div class="paper-card rounded-xl p-3 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="px-2.5 py-2 bg-gold-light text-gold rounded-xl font-serif text-xs font-bold text-center min-w-[54px] border border-parchment-border">
+              ${e.date.slice(5)}
+            </div>
+            <div>
+              <p class="text-xs font-bold text-ink-primary">${e.title}</p>
+              <p class="text-[11px] text-ink-secondary">${e.time}</p>
+            </div>
+          </div>
+          ${isAdmin ? `<button onclick="deleteEvent(${e.id})" class="text-xs text-[#8F3D32] hover:underline px-2 py-1">삭제</button>` : ''}
+        </div>
+      `).join('');
+
+      return `
+        <div class="space-y-6 animate-fadeIn">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif font-bold text-xl text-ink-primary">소식 및 주요행사</h2>
+            ${isAdmin ? `
+              <div class="flex space-x-1.5">
+                <button onclick="openAddNewsModal()" class="text-xs px-2.5 py-1.5 bg-wood hover:bg-wood-hover text-parchment-50 rounded-xl font-medium transition">+ 소식</button>
+                <button onclick="openAddEventModal()" class="text-xs px-2.5 py-1.5 bg-gold hover:opacity-90 text-parchment-50 rounded-xl font-medium transition">+ 일정</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div>
+            <h3 class="font-serif text-xs font-bold text-ink-secondary mb-2.5 flex items-center space-x-1.5">
+              <i data-lucide="bell" class="w-3.5 h-3.5 text-wood"></i>
+              <span>청년부 소식</span>
+            </h3>
+            <div class="space-y-2.5">
+              ${newsHtml || '<p class="text-xs text-ink-muted py-4 text-center">등록된 소식이 없습니다.</p>'}
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-serif text-xs font-bold text-ink-secondary mb-2.5 flex items-center space-x-1.5">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-gold"></i>
+              <span>주요 일정</span>
+            </h3>
+            <div class="space-y-2">
+              ${eventsHtml || '<p class="text-xs text-ink-muted py-4 text-center">등록된 일정이 없습니다.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddNewsModal() {
+      resetSubModalStyle();
+      currentSubView = 'addNews';
+      const modal = document.getElementById('sub-modal-content');
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif font-bold text-base text-ink-primary">청년부 소식 등록</h3>
+          <button onclick="closeSubModal()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="handleAddNews(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">제목</label>
+            <input type="text" id="news-title" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">분류</label>
+            <select id="news-cat" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood">
+              <option value="공지">공지</option>
+              <option value="소식">소식</option>
+              <option value="안내">안내</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">내용</label>
+            <textarea id="news-content" rows="4" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required></textarea>
+          </div>
+          <button type="submit" class="w-full bg-wood hover:bg-wood-hover text-parchment-50 py-2.5 rounded-xl text-sm font-semibold transition mt-2">등록하기</button>
+        </form>
+      `;
+      document.getElementById('sub-modal').classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    function handleAddNews(e) {
+      e.preventDefault();
+      const newsList = DataService.get('NEWS') || [];
+      newsList.unshift({
+        id: Date.now(),
+        title: document.getElementById('news-title').value,
+        category: document.getElementById('news-cat').value,
+        content: document.getElementById('news-content').value,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      DataService.save('NEWS', newsList);
+      closeSubModal();
+      renderCurrentTabContent();
+    }
+
+    function deleteNews(id) {
+      if (!confirm('이 소식을 삭제하시겠습니까?')) return;
+      let newsList = DataService.get('NEWS') || [];
+      newsList = newsList.filter(n => n.id !== id);
+      DataService.save('NEWS', newsList);
+      renderCurrentTabContent();
+    }
+
+    function openAddEventModal() {
+      resetSubModalStyle();
+      currentSubView = 'addEvent';
+      const modal = document.getElementById('sub-modal-content');
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif font-bold text-base text-ink-primary">주요 행사 일정 등록</h3>
+          <button onclick="closeSubModal()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="handleAddEvent(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">날짜</label>
+            <input type="date" id="event-date" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">행사명</label>
+            <input type="text" id="event-title" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">시간 (예: 오후 2시)</label>
+            <input type="text" id="event-time" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <button type="submit" class="w-full bg-wood hover:bg-wood-hover text-parchment-50 py-2.5 rounded-xl text-sm font-semibold transition mt-2">등록하기</button>
+        </form>
+      `;
+      document.getElementById('sub-modal').classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    function handleAddEvent(e) {
+      e.preventDefault();
+      const events = DataService.get('EVENTS') || [];
+      events.push({
+        id: Date.now(),
+        date: document.getElementById('event-date').value,
+        title: document.getElementById('event-title').value,
+        time: document.getElementById('event-time').value
+      });
+      events.sort((a, b) => a.date.localeCompare(b.date));
+      DataService.save('EVENTS', events);
+      closeSubModal();
+      renderCurrentTabContent();
+    }
+
+    function deleteEvent(id) {
+      if (!confirm('이 일정을 삭제하시겠습니까?')) return;
+      let events = DataService.get('EVENTS') || [];
+      events = events.filter(e => e.id !== id);
+      DataService.save('EVENTS', events);
+      renderCurrentTabContent();
+    }
+
+    // ==========================================
+    // 4. 기도나눔 탭 ('기도해주세요!')
+    // ==========================================
+    function renderPrayerTab() {
+      const prayers = DataService.get('PRAYERS') || [];
+
+      let prayersHtml = prayers.map(p => {
+        const displayAuthor = p.author || (p.isAnonymous ? '기도하는 제자' : '지체');
+        const badgeChar = p.isAnonymous ? '익' : displayAuthor.charAt(0);
+
+        return `
+        <div class="paper-card-bright rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center space-x-2">
+              <span class="w-7 h-7 rounded-full bg-wood-light text-wood text-xs font-serif font-bold flex items-center justify-center border border-parchment-border">
+                ${badgeChar}
+              </span>
+              <div>
+                <h4 class="text-xs font-bold text-ink-primary">${displayAuthor}</h4>
+                <p class="text-[10px] text-ink-muted">${p.date}</p>
+              </div>
+            </div>
+            <button onclick="incrementAmen(${p.id})" class="flex items-center space-x-1 px-3 py-1 bg-gold-light hover:bg-wood-light text-wood rounded-full text-xs font-medium border border-parchment-border transition">
+              <i data-lucide="heart" class="w-3.5 h-3.5 text-gold"></i>
+              <span>아멘 ${p.amenCount}</span>
+            </button>
+          </div>
+          <p class="font-serif text-sm text-ink-primary mt-2 leading-relaxed">${p.content}</p>
+
+          ${isAdmin ? `
+            <div class="mt-3 pt-2 border-t border-parchment-divider flex justify-between items-center">
+              <span class="text-[10px] text-ink-muted">관리자 삭제 권한</span>
+              <button onclick="deletePrayer(${p.id})" class="text-xs text-[#8F3D32] hover:underline">삭제</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      }).join('');
+
+      return `
+        <div class="space-y-4 animate-fadeIn">
+          <div>
+            <h2 class="font-serif font-bold text-xl text-ink-primary">청년부 기도나눔</h2>
+            <p class="text-xs text-ink-secondary mt-0.5">서로의 기도 제목을 품고 함께 중보합니다.</p>
+          </div>
+
+          <div class="paper-card rounded-2xl p-4">
+            <h3 class="font-serif font-bold text-sm text-ink-primary mb-3 flex items-center space-x-1.5">
+              <i data-lucide="pen-line" class="w-4 h-4 text-wood"></i>
+              <span>기도해주세요!</span>
+            </h3>
+            <form onsubmit="handlePrayerSubmit(event)" class="space-y-2.5">
+              <div class="flex space-x-2">
+                <input type="text" id="prayer-author" placeholder="이름 (예: 김청년)" class="flex-1 bg-parchment-50 border border-parchment-border rounded-xl px-3 py-2 text-xs text-ink-primary focus:outline-none focus:border-wood" required>
+                <label class="flex items-center space-x-1.5 bg-parchment-50 border border-parchment-border px-3 rounded-xl cursor-pointer text-xs text-ink-secondary">
+                  <input type="checkbox" id="prayer-anon" class="accent-[#7C5233]" onchange="toggleAuthorInput(this)">
+                  <span>익명</span>
+                </label>
+              </div>
+              <textarea id="prayer-content" rows="2" placeholder="함께 기도할 제목을 한 줄로 남겨주세요." class="w-full bg-parchment-50 border border-parchment-border rounded-xl p-3 text-xs text-ink-primary resize-none focus:outline-none focus:border-wood" required></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[10px] text-ink-muted leading-snug">※ 부적절한 글은 관리자가 임의 삭제할 수 있습니다.</p>
+                <button type="submit" class="shrink-0 bg-wood hover:bg-wood-hover text-parchment-50 font-semibold px-4 py-2 rounded-xl text-xs transition">등록</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-2.5">
+            ${prayersHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAuthorInput(checkbox) {
+      const input = document.getElementById('prayer-author');
+      if (checkbox.checked) {
+        input.value = '익명';
+        input.disabled = true;
+        input.classList.add('opacity-50');
+      } else {
+        input.value = '';
+        input.disabled = false;
+        input.classList.remove('opacity-50');
+      }
+    }
+
+    // 익명 기도제목 랜덤 별명 생성용 (형용사 + 12제자)
+    const ANON_ADJECTIVES = [
+      '배부른', '화내는', '도망가는', '행복한', '기뻐하는', '슬픈', '기도하는', '자백하는', '감사하는', '찬양하는',
+      '묵상하는', '설레는', '졸린', '배고픈', '든든한', '수줍은',
+      '용감한', '고민하는', '소망하는', '웃고있는', '울고있는', '회개하는'
+    ];
+    const ANON_DISCIPLES = [
+      '베드로', '안드레', '야고보', '요한', '빌립', '바돌로매',
+      '도마', '마태', '작은 야고보', '다대오', '시몬', '가롯유다'
+    ];
+
+    function getRandomAnonNickname() {
+      const adj = ANON_ADJECTIVES[Math.floor(Math.random() * ANON_ADJECTIVES.length)];
+      const disciple = ANON_DISCIPLES[Math.floor(Math.random() * ANON_DISCIPLES.length)];
+      return `${adj} ${disciple}`;
+    }
+
+    function handlePrayerSubmit(e) {
+      e.preventDefault();
+      const isAnon = document.getElementById('prayer-anon').checked;
+      const author = isAnon ? getRandomAnonNickname() : document.getElementById('prayer-author').value.trim();
+      const content = document.getElementById('prayer-content').value.trim();
+
+      const prayers = DataService.get('PRAYERS') || [];
+      prayers.unshift({
+        id: Date.now(),
+        author: author,
+        content: content,
+        isAnonymous: isAnon,
+        date: new Date().toISOString().slice(0, 10),
+        amenCount: 1
+      });
+      DataService.save('PRAYERS', prayers);
+      renderCurrentTabContent();
+    
+    }
+
+    function incrementAmen(id) {
+      const prayers = DataService.get('PRAYERS') || [];
+      const p = prayers.find(item => item.id === id);
+      if (p) {
+        p.amenCount = (p.amenCount || 0) + 1;
+        DataService.save('PRAYERS', prayers);
+        renderCurrentTabContent();
+      }
+    }
+
+    function deletePrayer(id) {
+      if (!confirm('이 기도제목을 삭제하시겠습니까?')) return;
+      let prayers = DataService.get('PRAYERS') || [];
+      prayers = prayers.filter(p => p.id !== id);
+      DataService.save('PRAYERS', prayers);
+      renderCurrentTabContent();
+    }
+
+    // ==========================================
+    // 5. 더보기 탭
+    // ==========================================
+    function renderMoreTab() {
+      return `
+        <div class="space-y-4 animate-fadeIn">
+          <div>
+            <h2 class="font-serif font-bold text-xl text-ink-primary">더보기</h2>
+            <p class="text-xs text-ink-secondary mt-0.5">사진첩, 족보, 건의사항 및 안내</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <button onclick="openPhotoGallery()" class="w-full paper-card-bright hover:bg-wood-light/40 p-4 rounded-2xl flex items-center justify-between transition">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-gold-light text-gold rounded-xl">
+                  <i data-lucide="image" class="w-5 h-5"></i>
+                </div>
+                <div class="text-left">
+                  <h4 class="font-serif text-sm font-bold text-ink-primary">청년부 사진첩</h4>
+                  <p class="text-xs text-ink-secondary">은혜로운 현장 갤러리</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-ink-muted"></i>
+            </button>
+
+            <button onclick="openFamilyTree()" class="w-full paper-card-bright hover:bg-wood-light/40 p-4 rounded-2xl flex items-center justify-between transition">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-wood-light text-wood rounded-xl">
+                  <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+                <div class="text-left">
+                  <h4 class="font-serif text-sm font-bold text-ink-primary">청년부 족보 (90~08년생)</h4>
+                  <p class="text-xs text-ink-secondary">연도별 지체 명단</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-ink-muted"></i>
+            </button>
+
+            <button onclick="openSuggestionModal()" class="w-full paper-card-bright hover:bg-wood-light/40 p-4 rounded-2xl flex items-center justify-between transition">
+              <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-gold-light text-gold rounded-xl">
+                  <i data-lucide="message-square-plus" class="w-5 h-5"></i>
+                </div>
+                <div class="text-left">
+                  <h4 class="font-serif text-sm font-bold text-ink-primary">건의사항 ('이것 해주세요!!')</h4>
+                  <p class="text-xs text-ink-secondary">자유로운 의견 제안 (관리자만 열람)</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-ink-muted"></i>
+            </button>
+          </div>
+
+          <div class="bg-[#F9F1ED] border border-[#E6D1C6] rounded-2xl p-4">
+            <div class="flex items-center space-x-1.5 text-[#8F3D32] font-serif font-bold text-xs mb-1.5">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              <span>개인정보 보호 및 보안 안내</span>
+            </div>
+            <p class="text-[11px] text-ink-secondary leading-relaxed">
+              본 웹앱은 청년부 공동체 소통 공간입니다. 주민등록번호, 연락처, 상세 주소 등 민감한 개인정보의 무단 게시를 삼가 주시기 바라며, 부적절한 게시물은 관리자에 의해 예고 없이 삭제될 수 있습니다.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 6. 사진첩 모달 (자동 리사이징/압축 + 라이트박스)
+    // ==========================================
+    function openPhotoGallery() {
+      resetSubModalStyle();
+      currentSubView = 'gallery';
+      const photos = DataService.get('PHOTOS') || [];
+      let photosHtml = photos.map(p => `
+        <div class="paper-card rounded-xl overflow-hidden">
+          <div class="relative aspect-video bg-[#2A241E] cursor-pointer overflow-hidden" onclick="openLightbox('${p.url}', '${p.title}')">
+            <img src="${p.url}" alt="${p.title}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+          </div>
+          <div class="p-3 flex items-center justify-between">
+            <div class="min-w-0">
+              <h5 class="text-xs font-bold text-ink-primary truncate max-w-[210px]">${p.title}</h5>
+              <p class="text-[10px] text-ink-muted">${p.date}</p>
+            </div>
+            ${isAdmin ? `<button onclick="deletePhoto(${p.id})" class="text-xs text-[#8F3D32] hover:bg-[#F5E4E0] p-1.5 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('sub-modal-content');
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-serif font-bold text-base text-ink-primary">청년부 사진첩</h3>
+          <button onclick="closeSubModal()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        ${isAdmin ? `
+          <div class="bg-parchment-200/80 border border-parchment-border rounded-xl p-3 mb-3">
+            <h4 class="text-xs font-bold text-wood mb-2">사진 업로드 (자동 압축)</h4>
+            <form onsubmit="handlePhotoUpload(event)" class="space-y-2">
+              <input type="text" id="photo-title" placeholder="사진 설명 (예: 수련회 단체사진)" class="w-full bg-parchment-50 border border-parchment-border rounded-lg px-3 py-1.5 text-xs text-ink-primary focus:outline-none focus:border-wood" required>
+              <input type="file" id="photo-file" accept="image/*" class="w-full text-xs text-ink-secondary file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-wood file:text-parchment-50" required>
+              <button type="submit" class="w-full bg-wood hover:bg-wood-hover text-parchment-50 text-xs py-2 rounded-lg font-semibold transition">압축 후 업로드</button>
+            </form>
+          </div>
+        ` : ''}
+
+        <p class="text-[10px] text-ink-muted mb-3">※ 사진을 누르면 크게 볼 수 있습니다. (개인정보 노출 주의)</p>
+
+        <div class="space-y-3 max-h-[52vh] overflow-y-auto pr-1">
+          ${photosHtml || '<p class="text-xs text-ink-muted text-center py-4">등록된 사진이 없습니다.</p>'}
+        </div>
+      `;
+      document.getElementById('sub-modal').classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    async function handlePhotoUpload(e) {
+      e.preventDefault();
+      const title = document.getElementById('photo-title').value;
+      const fileInput = document.getElementById('photo-file');
+      if (fileInput.files && fileInput.files[0]) {
+        try {
+          const compressedBase64 = await ImageUtils.compressImage(fileInput.files[0], 800, 800, 0.75);
+          const photos = DataService.get('PHOTOS') || [];
+          photos.unshift({
+            id: Date.now(),
+            title: title,
+            date: new Date().toISOString().slice(0, 10),
+            url: compressedBase64
+          });
+          DataService.save('PHOTOS', photos);
+          openPhotoGallery();
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+    }
+
+    function deletePhoto(id) {
+      if (!confirm('이 사진을 삭제하시겠습니까?')) return;
+      let photos = DataService.get('PHOTOS') || [];
+      photos = photos.filter(p => p.id !== id);
+      DataService.save('PHOTOS', photos);
+      openPhotoGallery();
+    }
+
+    function openLightbox(url, title) {
+      currentSubView = 'lightbox';
+      const modal = document.getElementById('sub-modal-content');
+      modal.className = 'bg-[#231F1C] border border-[#4A4037] rounded-2xl w-full max-w-md p-4 shadow-2xl relative max-h-[85vh] overflow-y-auto';
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-serif font-bold text-sm text-[#F6EFE2] truncate max-w-[260px]">${title}</h3>
+          <button onclick="openPhotoGallery()" class="text-[#C9BBAE] hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="rounded-xl overflow-hidden bg-[#171412] flex items-center justify-center">
+          <img src="${url}" alt="${title}" class="max-h-[70vh] object-contain w-full">
+        </div>
+      `;
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    // ==========================================
+    // 7. 족보 모달 (90~08년생)
+    // ==========================================
+    function openFamilyTree() {
+      resetSubModalStyle();
+      currentSubView = 'family';
+      const family = DataService.get('FAMILY') || [];
+      let familyHtml = family.map(f => `
+        <div class="paper-card rounded-xl p-3 flex items-center justify-between">
+          <div class="flex items-center space-x-3 min-w-0">
+            <span class="px-2.5 py-1 bg-wood-light text-wood font-serif text-xs font-bold rounded-lg border border-parchment-border shrink-0">${f.year}</span>
+            <p class="text-xs text-ink-primary font-medium leading-relaxed">${f.names}</p>
+          </div>
+          ${isAdmin ? `<button onclick="openEditFamilyModal('${f.year}')" class="text-xs text-wood hover:underline shrink-0 ml-2">수정</button>` : ''}
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('sub-modal-content');
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-serif font-bold text-base text-ink-primary">청년부 족보 (90~08년생)</h3>
+          <button onclick="closeSubModal()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <p class="text-[11px] text-ink-muted mb-3">※ 개인정보 보호를 위해 연락처 등은 기재하지 않습니다.</p>
+
+        <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+          ${familyHtml}
+        </div>
+      `;
+      document.getElementById('sub-modal').classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    function openEditFamilyModal(year) {
+      resetSubModalStyle();
+      currentSubView = 'editFamily';
+      const family = DataService.get('FAMILY') || [];
+      const item = family.find(f => f.year === year);
+      if (!item) return;
+
+      const modal = document.getElementById('sub-modal-content');
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif font-bold text-base text-ink-primary">${year} 명단 수정</h3>
+          <button onclick="openFamilyTree()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveFamilyNames(event, '${year}')" class="space-y-3">
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">이름 목록 (쉼표로 구분)</label>
+            <textarea id="family-names-input" rows="4" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl p-3 text-xs text-ink-primary focus:outline-none focus:border-wood" required>${item.names}</textarea>
+          </div>
+          <button type="submit" class="w-full bg-wood hover:bg-wood-hover text-parchment-50 py-2.5 rounded-xl text-xs font-semibold transition">저장하기</button>
+        </form>
+      `;
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    function saveFamilyNames(e, year) {
+      e.preventDefault();
+      const newNames = document.getElementById('family-names-input').value;
+      const family = DataService.get('FAMILY') || [];
+      const idx = family.findIndex(f => f.year === year);
+      if (idx !== -1) {
+        family[idx].names = newNames;
+        DataService.save('FAMILY', family);
+      }
+      openFamilyTree();
+    }
+
+    // ==========================================
+    // 8. 건의사항 (관리자만 열람)
+    // ==========================================
+    function openSuggestionModal() {
+      resetSubModalStyle();
+      currentSubView = 'suggestion';
+      const modal = document.getElementById('sub-modal-content');
+
+      let adminViewHtml = '';
+      if (isAdmin) {
+        const suggestions = DataService.get('SUGGESTIONS') || [];
+        let listHtml = suggestions.map(s => `
+          <div class="paper-card p-3 rounded-xl">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[10px] text-ink-muted">${s.date}</span>
+              <button onclick="deleteSuggestion(${s.id})" class="text-[10px] text-[#8F3D32] hover:underline">삭제</button>
+            </div>
+            <p class="text-xs text-ink-primary leading-relaxed">${s.content}</p>
+          </div>
+        `).join('');
+
+        adminViewHtml = `
+          <div class="mt-4 pt-4 border-t border-parchment-divider">
+            <h4 class="font-serif text-xs font-bold text-wood mb-2">관리자 전용 건의함 (${suggestions.length}건)</h4>
+            <div class="max-h-[30vh] overflow-y-auto space-y-2">
+              ${listHtml || '<p class="text-xs text-ink-muted">접수된 건의사항이 없습니다.</p>'}
+            </div>
+          </div>
+        `;
+      }
+
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-serif font-bold text-base text-ink-primary">건의사항 ('이것 해주세요!!')</h3>
+          <button onclick="closeSubModal()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <p class="text-[11px] text-ink-secondary mb-3">바라는 점이나 의견을 편하게 남겨주세요. 작성 내용은 관리자만 볼 수 있습니다.</p>
+
+        <form onsubmit="handleSuggestionSubmit(event)" class="space-y-3">
+          <textarea id="suggestion-text" rows="4" placeholder="건의할 내용을 입력해 주세요." class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl p-3 text-xs text-ink-primary resize-none focus:outline-none focus:border-wood" required></textarea>
+          <button type="submit" class="w-full bg-wood hover:bg-wood-hover text-parchment-50 py-2.5 rounded-xl text-xs font-semibold transition">익명 건의 제출</button>
+        </form>
+
+        ${adminViewHtml}
+      `;
+      document.getElementById('sub-modal').classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    function handleSuggestionSubmit(e) {
+      e.preventDefault();
+      const content = document.getElementById('suggestion-text').value;
+      const suggestions = DataService.get('SUGGESTIONS') || [];
+      suggestions.unshift({
+        id: Date.now(),
+        content: content,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      DataService.save('SUGGESTIONS', suggestions);
+      alert('건의사항이 안전하게 접수되었습니다. 감사합니다!');
+      closeSubModal();
+    }
+
+    function deleteSuggestion(id) {
+      if (!confirm('이 건의사항을 삭제하시겠습니까?')) return;
+      let suggestions = DataService.get('SUGGESTIONS') || [];
+      suggestions = suggestions.filter(s => s.id !== id);
+      DataService.save('SUGGESTIONS', suggestions);
+      openSuggestionModal();
+    }
+
+    // ==========================================
+    // 9. 관리자 모달 / Firebase Auth 로그인 / 메타 / 생일자
+    // ==========================================
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      const emailInput = document.getElementById('admin-email-input');
+      const pwInput = document.getElementById('admin-pw-input');
+
+      if (isAdmin) {
+        document.getElementById('admin-modal-login-view').classList.add('hidden');
+        document.getElementById('admin-modal-panel-view').classList.remove('hidden');
+      } else {
+        document.getElementById('admin-modal-login-view').classList.remove('hidden');
+        document.getElementById('admin-modal-panel-view').classList.add('hidden');
+        if (pwInput) pwInput.value = '';
+      }
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+
+      if (!isAdmin && emailInput) {
+        setTimeout(() => emailInput.focus(), 50);
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+      updateBackButton();
+    }
+
+    function closeSubModal() {
+      document.getElementById('sub-modal').classList.add('hidden');
+      resetSubModalStyle();
+      currentSubView = null;
+      updateBackButton();
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email-input').value.trim();
+      const pw = document.getElementById('admin-pw-input').value;
+
+      try {
+        await firebase.auth().signInWithEmailAndPassword(email, pw);
+        document.getElementById('admin-pw-input').value = '';
+        closeAdminModal();
+      } catch (err) {
+        alert('이메일 또는 비밀번호가 올바르지 않습니다.');
+        document.getElementById('admin-pw-input').value = '';
+        document.getElementById('admin-pw-input').focus();
+      }
+    }
+
+    async function handleAdminLogout() {
+      try {
+        await firebase.auth().signOut();
+      } catch (err) {
+        console.error(err);
+      }
+      isAdmin = false;
+      checkAdminStatus();
+      closeAdminModal();
+      renderCurrentTabContent();
+    }
+
+    function openMetaEditModal() {
+      closeAdminModal();
+      resetSubModalStyle();
+      currentSubView = 'meta';
+      const meta = DataService.get('META') || {};
+      const modal = document.getElementById('sub-modal-content');
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif font-bold text-base text-ink-primary">주보 정보 및 말씀 묵상 수정</h3>
+          <button onclick="closeSubModal()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="saveMetaInfo(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">메인 타이틀</label>
+            <input type="text" id="meta-title" value="${meta.title || ''}" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">이번 주 날짜 표기</label>
+            <input type="text" id="meta-date" value="${meta.date || ''}" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">대표 말씀 주제</label>
+            <input type="text" id="meta-theme" value="${meta.worshipTheme || ''}" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">주간 말씀 묵상 본문</label>
+            <textarea id="meta-weekly-verse" rows="2" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>${meta.weeklyVerse || '너는 마음을 다하여 여호와를 신뢰하고 네 명철을 의지하지 말라'}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs text-ink-secondary mb-1">성경 장·절 (예: 잠 3:5)</label>
+            <input type="text" id="meta-weekly-ref" value="${meta.weeklyVerseRef || '잠 3:5'}" class="w-full bg-parchment-200/70 border border-parchment-border rounded-xl px-3 py-2 text-sm text-ink-primary focus:outline-none focus:border-wood" required>
+          </div>
+          <button type="submit" class="w-full bg-wood hover:bg-wood-hover text-parchment-50 py-2.5 rounded-xl text-xs font-semibold transition mt-2">변경 사항 저장</button>
+        </form>
+      `;
+      document.getElementById('sub-modal').classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    function saveMetaInfo(e) {
+      e.preventDefault();
+      const meta = {
+        title: document.getElementById('meta-title').value.trim(),
+        date: document.getElementById('meta-date').value.trim(),
+        worshipTheme: document.getElementById('meta-theme').value.trim(),
+        weeklyVerse: document.getElementById('meta-weekly-verse').value.trim(),
+        weeklyVerseRef: document.getElementById('meta-weekly-ref').value.trim()
+      };
+      DataService.save('META', meta);
+      updateHeaderInfo();
+      closeSubModal();
+      renderCurrentTabContent();
+    }
+
+    function openBirthdayManageModal() {
+      closeAdminModal();
+      resetSubModalStyle();
+      currentSubView = 'birthday';
+      const birthdays = DataService.get('BIRTHDAYS') || [];
+      let listHtml = birthdays.map(b => `
+        <div class="paper-card p-2.5 rounded-xl flex items-center justify-between mb-2">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 bg-gold-light text-gold text-xs font-medium rounded border border-parchment-border">${b.month}월 ${b.day}일</span>
+            <span class="text-xs font-bold text-ink-primary">${b.name}</span>
+          </div>
+          <button onclick="deleteBirthday(${b.id})" class="text-xs text-[#8F3D32] hover:underline">삭제</button>
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('sub-modal-content');
+      modal.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif font-bold text-base text-ink-primary">1~12월 전체 생일자 관리</h3>
+          <button onclick="closeSubModal()" class="text-ink-muted hover:text-ink-primary"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <div class="bg-parchment-200/80 border border-parchment-border rounded-xl p-3 mb-4">
+          <h4 class="text-xs font-bold text-wood mb-2">+ 새 생일자 추가</h4>
+          <form onsubmit="addBirthday(event)" class="grid grid-cols-3 gap-2">
+            <input type="text" id="b-name" placeholder="이름" class="bg-parchment-50 border border-parchment-border rounded-lg px-2 py-1.5 text-xs text-ink-primary focus:outline-none focus:border-wood" required>
+            <select id="b-month" class="bg-parchment-50 border border-parchment-border rounded-lg px-2 py-1.5 text-xs text-ink-primary focus:outline-none focus:border-wood">
+              ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월</option>`).join('')}
+            </select>
+            <input type="number" id="b-day" placeholder="일(1~31)" min="1" max="31" class="bg-parchment-50 border border-parchment-border rounded-lg px-2 py-1.5 text-xs text-ink-primary focus:outline-none focus:border-wood" required>
+            <button type="submit" class="col-span-3 bg-wood hover:bg-wood-hover text-parchment-50 text-xs py-2 rounded-lg font-semibold transition mt-1">생일자 등록</button>
+          </form>
+        </div>
+
+        <div class="max-h-[35vh] overflow-y-auto pr-1">
+          ${listHtml || '<p class="text-xs text-ink-muted text-center py-3">등록된 생일자가 없습니다.</p>'}
+        </div>
+      `;
+      document.getElementById('sub-modal').classList.remove('hidden');
+      lucide.createIcons();
+      updateBackButton();
+    }
+
+    function addBirthday(e) {
+      e.preventDefault();
+      const name = document.getElementById('b-name').value;
+      const month = Number(document.getElementById('b-month').value);
+      const day = Number(document.getElementById('b-day').value);
+
+      const birthdays = DataService.get('BIRTHDAYS') || [];
+      birthdays.push({ id: Date.now(), name, month, day });
+      birthdays.sort((a, b) => a.month - b.month || a.day - b.day);
+      DataService.save('BIRTHDAYS', birthdays);
+      openBirthdayManageModal();
+    }
+
+    function deleteBirthday(id) {
+      let birthdays = DataService.get('BIRTHDAYS') || [];
+      birthdays = birthdays.filter(b => b.id !== id);
+      DataService.save('BIRTHDAYS', birthdays);
+      openBirthdayManageModal();
+    }
+  </script>
+</body>
+</html>
