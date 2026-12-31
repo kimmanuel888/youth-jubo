@@ -12,7 +12,8 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
 const STORAGE_PREFIX = 'youth_jubo_';
-const PUBLIC_KEYS = ['META', 'WORSHIP', 'NEWS', 'EVENTS', 'PRAYERS', 'PHOTOS', 'FAMILY', 'BIRTHDAYS'];
+// PHOTOS는 별도 컬렉션(jubo_photos)으로 관리하므로 여기서 제외
+const PUBLIC_KEYS = ['META', 'WORSHIP', 'NEWS', 'EVENTS', 'PRAYERS', 'FAMILY', 'BIRTHDAYS'];
 
 const DEFAULT_DATA = {
   META: {
@@ -57,7 +58,7 @@ const DataService = {
       }
     });
 
-    // 공개 주보 항목만 실시간 구독 (건의함은 관리자 로그인 시에만 구독)
+    // 공개 주보 항목 실시간 구독
     PUBLIC_KEYS.forEach((key) => {
       db.collection('jubo').doc(key).onSnapshot((doc) => {
         if (doc.exists && doc.data().value !== undefined) {
@@ -70,6 +71,22 @@ const DataService = {
         console.warn(`[Firestore 읽기 오류: ${key}]`, err);
       });
     });
+
+    // 사진첩 전용 컬렉션(jubo_photos) 실시간 구독 (1장 = 1문서)
+    db.collection('jubo_photos')
+      .orderBy('createdAt', 'desc')
+      .onSnapshot((snapshot) => {
+        const list = snapshot.docs.map((doc) => ({
+          docId: doc.id,
+          ...doc.data()
+        }));
+        this.cache.PHOTOS = list;
+        if (typeof currentSubView !== 'undefined' && currentSubView === 'gallery') {
+          if (typeof openPhotoGallery === 'function') openPhotoGallery();
+        }
+      }, (err) => {
+        console.warn('[사진첩 읽기 오류]', err);
+      });
   },
 
   // 관리자 로그인 후에만 비공개 건의함 실시간 구독
@@ -105,6 +122,23 @@ const DataService = {
     });
   },
 
+  // 사진 1장씩 별도 문서로 저장
+  addPhoto(photo) {
+    const docId = String(photo.id);
+    return db.collection('jubo_photos').doc(docId).set({
+      id: photo.id,
+      title: photo.title,
+      date: photo.date,
+      url: photo.url,
+      createdAt: photo.id
+    });
+  },
+
+  // 사진 1장씩 삭제
+  deletePhoto(id) {
+    return db.collection('jubo_photos').doc(String(id)).delete();
+  },
+
   getBirthdaysByMonth(month) {
     return (this.get('BIRTHDAYS') || []).filter((b) => Number(b.month) === Number(month));
   },
@@ -112,7 +146,7 @@ const DataService = {
   resetToDefault() {
     if (!confirm('모든 데이터를 기본값으로 초기화할까요?')) return;
     Object.keys(DEFAULT_DATA).forEach((key) => {
-      this.save(key, DEFAULT_DATA[key]);
+      if (key !== 'PHOTOS') this.save(key, DEFAULT_DATA[key]);
     });
   }
 };

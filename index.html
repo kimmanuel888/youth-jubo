@@ -120,29 +120,36 @@
 
   <div class="mobile-container parchment-bg border-x border-parchment-border">
 
-    <!-- 상단 헤더 (아이보리 배경 + iOS 뒤로가기 + 로고 홈 이동 + 관리자 버튼) -->
-    <header class="sticky top-0 z-40 safe-header px-3 pb-2.5 bg-parchment-100/95 backdrop-blur-md border-b border-parchment-border flex items-center justify-between gap-2">
-      <!-- 왼쪽: iOS 뒤로가기 버튼 + 로고 -->
-      <div class="flex items-center min-w-0 gap-1">
-        <button id="back-btn" onclick="goBack()" aria-label="뒤로가기"
-          class="hidden shrink-0 w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-ink-primary hover:bg-wood-light/70 active:bg-wood-light transition">
-          <i data-lucide="arrow-left" class="w-5 h-5"></i>
-        </button>
-
-        <button onclick="goHome()" aria-label="홈으로 이동"
-          class="flex items-center gap-2 py-1 px-1 rounded-lg hover:bg-parchment-200/70 transition min-w-0 text-left">
-          <img src="images/logo.png" alt="ALGO-LIVE" class="h-8 w-auto max-w-[130px] object-contain shrink-0">
-          <span id="header-date" class="hidden sm:inline text-[11px] text-ink-secondary font-medium truncate">2026.12.31</span>
-        </button>
+    <!-- 상단 헤더 (교회명 띠 + 아이보리 바) -->
+    <header class="sticky top-0 z-40 safe-header bg-parchment-100/95 backdrop-blur-md border-b border-parchment-border">
+      <!-- 모든 페이지 맨 위 작은 표기 -->
+      <div class="text-center text-[10px] tracking-[0.08em] text-ink-muted py-1 border-b border-parchment-divider/70">
+        대전성남장로교회 청년부 SoliDeo
       </div>
 
-      <!-- 오른쪽: 관리자 모드 버튼 -->
-      <div class="flex items-center shrink-0">
-        <button id="admin-badge-btn" onclick="openAdminModal()"
-          class="text-xs px-3 py-1.5 rounded-full bg-parchment-200 hover:bg-wood-light text-ink-primary border border-parchment-border transition flex items-center space-x-1.5 whitespace-nowrap">
-          <i data-lucide="shield" class="w-3.5 h-3.5 text-wood"></i>
-          <span id="admin-status-text" class="font-medium">관리자 모드</span>
-        </button>
+      <div class="px-3 py-2 flex items-center justify-between gap-2">
+        <!-- 왼쪽: iOS 뒤로가기 버튼 + 로고 -->
+        <div class="flex items-center min-w-0 gap-1">
+          <button id="back-btn" onclick="goBack()" aria-label="뒤로가기"
+            class="hidden shrink-0 w-10 h-10 -ml-1 rounded-full flex items-center justify-center text-ink-primary hover:bg-wood-light/70 active:bg-wood-light transition">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+
+          <button onclick="goHome()" aria-label="홈으로 이동"
+            class="flex items-center gap-2 py-1 px-1 rounded-lg hover:bg-parchment-200/70 transition min-w-0 text-left">
+            <img src="images/logo.png" alt="ALGO-LIVE" class="h-8 w-auto max-w-[130px] object-contain shrink-0">
+            <span id="header-date" class="hidden sm:inline text-[11px] text-ink-secondary font-medium truncate">2026.12.31</span>
+          </button>
+        </div>
+
+        <!-- 오른쪽: 관리자 모드 버튼 -->
+        <div class="flex items-center shrink-0">
+          <button id="admin-badge-btn" onclick="openAdminModal()"
+            class="text-xs px-3 py-1.5 rounded-full bg-parchment-200 hover:bg-wood-light text-ink-primary border border-parchment-border transition flex items-center space-x-1.5 whitespace-nowrap">
+            <i data-lucide="shield" class="w-3.5 h-3.5 text-wood"></i>
+            <span id="admin-status-text" class="font-medium">관리자 모드</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -150,6 +157,11 @@
     <main id="main-content" class="flex-1 p-4 overflow-y-auto">
       <!-- 동적 탭 렌더링 영역 -->
     </main>
+
+<!-- 모든 페이지 맨 아래 작은 표기 -->
+    <footer class="px-4 pt-2 pb-5 text-center text-[10px] tracking-[0.06em] text-ink-muted">
+      대전성남장로교회 청년부 SoliDeo
+    </footer>
 
     <!-- 하단 탭 내비게이션 -->
     <nav class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto z-40 safe-nav bg-parchment-100/95 backdrop-blur-md border-t border-parchment-border px-2 pt-2 flex justify-around items-center shadow-[0_-2px_12px_rgba(59,47,35,0.06)]">
@@ -490,9 +502,20 @@
             <div class="absolute top-4 right-5 text-gold/25 pointer-events-none select-none font-serif text-2xl">
               ✝
             </div>
+
+            <!-- 교회 마크 + 교회명 -->
+            <div class="flex items-center justify-center gap-1.5 mb-2">
+              <img src="images/church-logo.png" alt="대전성남장로교회 마크"
+                class="h-5 w-5 object-contain shrink-0"
+                onerror="this.style.display='none'">
+              <span class="text-xs font-serif font-bold text-wood tracking-wide">
+                대전성남장로교회 청년부
+              </span>
+            </div>
+
             <div class="inline-flex items-center space-x-1.5 text-[11px] text-gold font-medium tracking-widest uppercase mb-3">
               <span>—</span>
-              <span>청년부 주간 예배 주보</span>
+              <span>SoliDeo · 주간 예배 주보</span>
               <span>—</span>
             </div>
 
@@ -1254,7 +1277,7 @@
             <h4 class="text-xs font-bold text-wood mb-2">사진 업로드 (자동 압축)</h4>
             <form onsubmit="handlePhotoUpload(event)" class="space-y-2">
               <input type="text" id="photo-title" placeholder="사진 설명 (예: 수련회 단체사진)" class="w-full bg-parchment-50 border border-parchment-border rounded-lg px-3 py-1.5 text-xs text-ink-primary focus:outline-none focus:border-wood" required>
-              <input type="file" id="photo-file" accept="image/*" class="w-full text-xs text-ink-secondary file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-wood file:text-parchment-50" required>
+              <input type="file" id="photo-file" accept="image/*" multiple class="w-full text-xs text-ink-secondary file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-wood file:text-parchment-50" required>
               <button type="submit" class="w-full bg-wood hover:bg-wood-hover text-parchment-50 text-xs py-2 rounded-lg font-semibold transition">압축 후 업로드</button>
             </form>
           </div>
@@ -1273,23 +1296,29 @@
 
     async function handlePhotoUpload(e) {
       e.preventDefault();
-      const title = document.getElementById('photo-title').value;
+      const titleInput = document.getElementById('photo-title').value.trim();
       const fileInput = document.getElementById('photo-file');
-      if (fileInput.files && fileInput.files[0]) {
-        try {
-          const compressedBase64 = await ImageUtils.compressImage(fileInput.files[0], 800, 800, 0.75);
-          const photos = DataService.get('PHOTOS') || [];
+      if (!fileInput.files || fileInput.files.length === 0) return;
+
+      const files = Array.from(fileInput.files);
+      const photos = DataService.get('PHOTOS') || [];
+      const today = new Date().toISOString().slice(0, 10);
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          // 1MB 제한을 피하기 위해 해상도와 화질을 조금 더 압축
+          const compressedBase64 = await ImageUtils.compressImage(files[i], 640, 640, 0.65);
           photos.unshift({
-            id: Date.now(),
-            title: title,
-            date: new Date().toISOString().slice(0, 10),
+            id: Date.now() + i,
+            title: files.length > 1 ? `${titleInput} (${i + 1})` : titleInput,
+            date: today,
             url: compressedBase64
           });
-          DataService.save('PHOTOS', photos);
-          openPhotoGallery();
-        } catch (err) {
-          alert(err.message);
         }
+        DataService.save('PHOTOS', photos);
+        openPhotoGallery();
+      } catch (err) {
+        alert(err.message);
       }
     }
 
